@@ -1,6 +1,6 @@
 use octorust::{
-    types::{Contributor, MinimalRepository, Order, ReposListOrgSort, ReposListOrgType},
     Client,
+    types::{Contributor, MinimalRepository, Order, ReposListOrgSort, ReposListOrgType},
 };
 
 pub async fn find_org_repositories(client: &Client, org_id: &str) -> Vec<MinimalRepository> {

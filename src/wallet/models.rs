@@ -28,7 +28,6 @@ pub struct MinimalMemberWallet {
 
 #[derive(Deserialize, sqlx::FromRow, Debug, Clone)]
 pub struct Wallet {
-    pub id: Uuid,
     pub amount: BigDecimal,
     pub member_id: Uuid,
 }

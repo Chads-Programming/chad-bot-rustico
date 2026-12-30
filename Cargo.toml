@@ -1,70 +1,68 @@
 [workspace]
 members = ["crates/cripto_api", "crates/gen_image", "crates/meme_generator"]
 
+[workspace.package]
+edition = "2024"
+rust-version = "1.101"
 
 [workspace.dependencies]
-reqwest = { version = "=0.12.22" }
-serde = { version = "1.0", features = ["derive"] }
-serde_json = { version = "1.0" }
-strum = { version = "0.26" }
-strum_macros = { version = "0.26" }
-tokio = { version = "1.28.2" }
-async-trait = { version = "0.1.83" }
+async-trait = "0.1.95"
+reqwest = { version = "0.13.6", features = ["json"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+strum = { version = "0.28.0", features = ["derive"] }
+tokio = { version = "1.55.1", features = ["macros", "rt-multi-thread"] }
 
 
 [package]
 name = "chad-discord-bot"
 description = "Bot de la comunidad de discord"
-version = "0.1.0"
-edition = "2021"
+version = "0.2.0"
+edition.workspace = true
+rust-version.workspace = true
 authors = [
     "Andrés Velasco <velasco.andrs@gmail.com>",
     "Mauro Caceres <maurodavidcaceres@gmail.com>",
 ]
 
 [dependencies]
-axum = "0.7.4"
-shuttle-runtime = "0.52.0"
-octorust = { version = "0.7.0", features = ["httpcache"] }
-serenity = { version = "0.12.2", features = [
+anyhow = "1.0.105"
+axum = "0.8.9"
+bigdecimal = { version = "0.4.11", features = ["serde"] }
+chrono = { version = "0.4.46", features = ["serde"] }
+chrono-tz = "0.10.4"
+dotenvy = "0.15.7"
+lingua = { version = "1.8.0", default-features = false, features = [
+    "english",
+    "spanish",
+] }
+num-format = "0.4.4"
+octorust = { version = "0.10.0", features = ["httpcache"] }
+regex = "1.13.2"
+serenity = { version = "0.12.5", features = [
     "client",
     "gateway",
     "rustls_backend",
     "model",
     "collector",
 ] }
-tracing = "0.1.40"
-anyhow = "1.0.86"
-shuttle-serenity = "0.52.0"
-chrono = { version = "0.4.34", features = ["serde"] }
-sqlx = { version = "0.7", features = [
-    "runtime-async-std",
-    "tls-native-tls",
+sqlx = { version = "0.9.1", default-features = false, features = [
+    "macros",
+    "runtime-tokio",
+    "tls-rustls-ring-webpki",
     "postgres",
     "chrono",
     "uuid",
     "bigdecimal",
 ] }
-bigdecimal = { version = "0.3.0", features = ["serde"] }
-whatlang = "0.16.4"
-regex = "1.10.5"
-whichlang = "0.1.0"
-lingua = { version = "1.6.2", default-features = false, features = [
-    "english",
-    "spanish",
-] }
-chrono-tz = "0.9.0"
-num-format = { version = "0.4.4" }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 
-
-gen_image = { version = "0.1.0", path = "crates/gen_image" }
-cripto_api = { version = "0.1.0", path = "crates/cripto_api" }
-meme_generator ={ version = "0.1.0", path = "crates/meme_generator" }
+cripto_api = { path = "crates/cripto_api" }
+gen_image = { path = "crates/gen_image" }
+meme_generator = { path = "crates/meme_generator" }
 
 reqwest = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-strum = { workspace = true }
-strum_macros = { workspace = true }
-tokio = { workspace = true }
-async-trait = { workspace = true }
+tokio = { workspace = true, features = ["net", "signal"] }

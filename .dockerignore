@@ -1,0 +1,11 @@
+# Solo se envía al contexto lo necesario para compilar: así ningún secreto llega a la imagen.
+*
+!Cargo.toml
+!Cargo.lock
+!src
+!crates
+!assets
+**/.DS_Store
+**/target
+**/.env*
+**/Secrets*.toml

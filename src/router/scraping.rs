@@ -1,9 +1,8 @@
 use super::setup::RouterState;
 use crate::{consts, utils};
 use axum::routing::post;
-use axum::{extract::State, response::IntoResponse};
 use axum::{Json, Router};
-use reqwest::StatusCode;
+use axum::{extract::State, http::StatusCode, response::IntoResponse};
 use serde::{Deserialize, Serialize};
 use serenity::all::{ChannelId, Colour, CreateEmbed};
 use tracing::{error, info};
@@ -54,10 +53,9 @@ async fn publish_free_courses(
     let courses_embeds_chunks = embeds.chunks(course_chunk_size);
 
     let mut errors = 0;
-    let mut current_chunk = 1;
 
-    for embeds in courses_embeds_chunks.into_iter() {
-        let text_content = if current_chunk == 1 {
+    for (chunk_index, embeds) in courses_embeds_chunks.enumerate() {
+        let text_content = if chunk_index == 0 {
             Some("@here\n# Cursos gratis de la semana 🦊🚬\n".to_string())
         } else {
             None
@@ -74,8 +72,6 @@ async fn publish_free_courses(
         if send_response.is_err() {
             errors += 1;
         }
-
-        current_chunk += 1;
     }
 
     if errors == total_courses {

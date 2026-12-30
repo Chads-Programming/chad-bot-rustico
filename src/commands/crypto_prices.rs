@@ -26,7 +26,7 @@ pub async fn run(ctx: &Context, command: &CommandInteraction) -> Result<CreateEm
     let coin_service = &state.coin_service;
 
     let coin_id_query = {
-        let option_course = if let Some(ResolvedOption {
+        if let Some(ResolvedOption {
             value: ResolvedValue::String(coin_id),
             ..
         }) = options.first()
@@ -34,9 +34,7 @@ pub async fn run(ctx: &Context, command: &CommandInteraction) -> Result<CreateEm
             Some(coin_id)
         } else {
             None
-        };
-
-        option_course
+        }
     };
 
     if coin_id_query.is_none() {

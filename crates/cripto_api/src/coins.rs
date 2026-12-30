@@ -21,7 +21,7 @@ impl Default for CoinResponse {
     }
 }
 
-#[derive(strum_macros::Display)]
+#[derive(strum::Display)]
 pub enum CoinID {
     #[strum(serialize = "bitcoin")]
     Bitcoin,
@@ -39,7 +39,7 @@ pub enum CoinID {
     Doge,
 }
 
-#[derive(strum_macros::Display, Debug)]
+#[derive(strum::Display, Debug)]
 pub enum PriceCurrency {
     #[strum(serialize = "usd")]
     USD,

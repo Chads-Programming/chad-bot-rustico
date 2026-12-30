@@ -5,13 +5,13 @@ use serenity::all::{
 };
 use serenity::async_trait;
 use serenity::{
+    Client,
     all::{
         Context, CreateInteractionResponse, CreateInteractionResponseMessage, EventHandler,
         GatewayIntents, GuildId, Interaction, Ready,
     },
-    Client,
 };
-use tracing::log::{error as log_error, info};
+use tracing::{error as log_error, info};
 
 struct Handler {
     pub guild_id: u64,
@@ -354,7 +354,7 @@ impl EventHandler for Handler {
     }
 }
 
-pub async fn setup(token: String, guild_id: u64) -> Client {
+pub async fn setup(token: String, guild_id: u64) -> Result<Client, serenity::Error> {
     let intents = GatewayIntents::DIRECT_MESSAGES
         | GatewayIntents::GUILDS
         | GatewayIntents::GUILD_MESSAGES
@@ -364,5 +364,4 @@ pub async fn setup(token: String, guild_id: u64) -> Client {
     Client::builder(token, intents)
         .event_handler(Handler::new(guild_id))
         .await
-        .expect("Err creating client")
 }

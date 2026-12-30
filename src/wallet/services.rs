@@ -70,13 +70,13 @@ impl WalletService {
 
         sqlx::query("Update WALLET set amount=$1 where member_id=$2")
             .bind(new_target_amount)
-            .bind(target_wallet.id)
+            .bind(target_wallet.member_id)
             .execute(conn)
             .await?;
 
         sqlx::query("Update WALLET set amount=$1 where member_id=$2")
             .bind(new_from_amount)
-            .bind(from_wallet.id)
+            .bind(from_wallet.member_id)
             .execute(conn)
             .await?;
 
@@ -89,7 +89,7 @@ impl WalletService {
         let conn = &*self.conn;
 
         let result = sqlx::query_as::<_, Wallet>(
-            "Select * from public.WALLET W JOIN public.MEMBER M ON M.id = W.member_id where M.discord_id=$1",
+            "Select W.amount, W.member_id from public.WALLET W JOIN public.MEMBER M ON M.id = W.member_id where M.discord_id=$1",
         )
         .bind(discord_id)
         .fetch_one(conn)

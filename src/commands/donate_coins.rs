@@ -3,7 +3,7 @@ use serenity::all::{
     ResolvedValue,
 };
 use serenity::builder::CreateCommand;
-use tracing::log::error;
+use tracing::error;
 
 use crate::errors::CustomError;
 use crate::state::SharedState;
