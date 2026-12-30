@@ -2,7 +2,7 @@ use std::path::Path;
 
 use chrono::Utc;
 use serenity::all::{Context, GuildId, Member};
-use tracing::log::error as log_error;
+use tracing::error as log_error;
 
 use crate::{consts, utils};
 
@@ -36,7 +36,7 @@ pub async fn send_welcome_banner(guild_id: &GuildId, ctx: &Context, member: &Mem
     if let Err(err) = gen_image::generate(
         &avatar,
         banner,
-        member.distinct(),
+        member.user.tag(),
         position_number,
         &output_path,
         include_bytes!("../../assets/fonts/Roboto-Bold.ttf"),

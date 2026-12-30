@@ -1,5 +1,4 @@
-use axum::{extract::State, response::IntoResponse, routing::post, Json, Router};
-use reqwest::StatusCode;
+use axum::{Json, Router, extract::State, http::StatusCode, response::IntoResponse, routing::post};
 use serde::Deserialize;
 use tracing::error;
 

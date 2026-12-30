@@ -1,6 +1,7 @@
 mod book;
 mod bot;
 mod commands;
+mod config;
 mod consts;
 mod db;
 mod errors;
@@ -15,99 +16,116 @@ mod utils;
 mod wallet;
 mod welcome;
 
-use std::sync::Arc;
+use std::{net::Ipv4Addr, sync::Arc};
 
-use axum::{Router, ServiceExt};
+use anyhow::Context;
+use config::Config;
 use cripto_api::coin_gecko::CoinGeckoService;
-use octorust::{auth::Credentials, Client as GithubClient};
+use octorust::{Client as GithubClient, auth::Credentials};
 use projects::repository::ProjectRepository;
 use router::setup::{RouterSecrets, RouterState};
-use serenity::Client as DiscordClient;
-use shuttle_runtime::SecretStore;
 use state::SharedState;
+use tokio::net::TcpListener;
+use tracing::info;
+use tracing_subscriber::EnvFilter;
 use wallet::services::WalletService;
 
 impl serenity::prelude::TypeMapKey for SharedState {
     type Value = SharedState;
 }
 
-pub struct CustomService {
-    discord_client: DiscordClient,
-    router: Router,
-}
-
-#[shuttle_runtime::async_trait]
-impl shuttle_runtime::Service for CustomService {
-    async fn bind(mut self, addr: std::net::SocketAddr) -> Result<(), shuttle_runtime::Error> {
-        let router = self.router.into_service();
-
-        let listener = tokio::net::TcpListener::bind(&addr).await.unwrap();
-
-        let serve_router = async move {
-            axum::serve(listener, router.into_make_service())
-                .await
-                .unwrap();
-        };
-
-        tokio::select! {
-            _ = self.discord_client.start() => {},
-            _ = serve_router => {},
-        };
-
-        Ok(())
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    // En producción las variables las inyecta Dokploy, el `.env` es solo para desarrollo.
+    match dotenvy::dotenv() {
+        Err(err) if !err.not_found() => return Err(err).context("invalid .env file"),
+        _ => {}
     }
-}
 
-#[shuttle_runtime::main]
-async fn main(
-    #[shuttle_runtime::Secrets] secret_store: SecretStore,
-) -> Result<CustomService, shuttle_runtime::Error> {
-    let token = secret_store.get("DISCORD_TOKEN").expect("token required");
-    let guild_id: u64 = secret_store
-        .get("DISCORD_GUILD_ID")
-        .expect("guild id required")
-        .parse()
-        .expect("integer required");
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info")),
+        )
+        .init();
 
-    let github_token = secret_store
-        .get("GITHUB_TOKEN")
-        .expect("github token required");
+    let config = Config::from_env()?;
 
-    let bot_api_key = secret_store.get("API_KEY").expect("bot api key required");
-    let gecko_api_key = secret_store
-        .get("COIN_GECKO_API_KEY")
-        .expect("coin gecko api key is required");
-
-    let connection_url = secret_store.get("DATABASE_URL").expect("base url required");
-    let discord_client = bot::setup(token, guild_id).await;
-    let pool = db::get_pool(&connection_url.clone()).await;
+    let pool = db::get_pool(&config.database_url)
+        .await
+        .context("cannot connect to the database")?;
 
     let github_client = GithubClient::new(
-        String::from("user-agent-name"),
-        Credentials::Token(github_token),
+        String::from("chad-discord-bot"),
+        Credentials::Token(config.github_token),
     )
-    .unwrap();
+    .context("cannot create the github client")?;
 
     let wallet_service = WalletService::new(Arc::new(pool.clone()));
+
+    let mut discord_client = bot::setup(config.discord_token, config.discord_guild_id)
+        .await
+        .context("cannot create the discord client")?;
 
     {
         let mut data = discord_client.data.write().await;
 
         data.insert::<SharedState>(SharedState {
-            project_repository: ProjectRepository::new(Arc::new(pool.clone())),
-            github_client: github_client.clone(),
+            project_repository: ProjectRepository::new(Arc::new(pool)),
+            github_client,
             wallet_service: wallet_service.clone(),
-            coin_service: CoinGeckoService::new(gecko_api_key.as_str()),
+            coin_service: CoinGeckoService::new(&config.coin_gecko_api_key),
         });
     }
 
     let router = router::setup::build_router(
-        RouterSecrets { bot_api_key },
-        RouterState(discord_client.http.clone(), wallet_service.clone()),
+        RouterSecrets {
+            bot_api_key: config.bot_api_key,
+        },
+        RouterState(discord_client.http.clone(), wallet_service),
     );
 
-    Ok(CustomService {
-        discord_client,
-        router,
-    })
+    let listener = TcpListener::bind((Ipv4Addr::UNSPECIFIED, config.port))
+        .await
+        .with_context(|| format!("cannot bind port {}", config.port))?;
+
+    info!("HTTP server listening on {}", listener.local_addr()?);
+
+    let shard_manager = discord_client.shard_manager.clone();
+
+    // Si el bot o el servidor http terminan, el proceso termina para que el contenedor se reinicie.
+    tokio::select! {
+        result = discord_client.start() => {
+            result.context("discord client stopped")?;
+            anyhow::bail!("discord client stopped unexpectedly");
+        }
+        result = axum::serve(listener, router) => {
+            result.context("http server stopped")?;
+            anyhow::bail!("http server stopped unexpectedly");
+        }
+        result = shutdown_signal() => {
+            result.context("cannot listen for shutdown signals")?;
+            info!("Shutdown signal received");
+            shard_manager.shutdown_all().await;
+        }
+    }
+
+    Ok(())
+}
+
+#[cfg(unix)]
+async fn shutdown_signal() -> std::io::Result<()> {
+    use tokio::signal::unix::{SignalKind, signal};
+
+    // Docker detiene los contenedores con SIGTERM.
+    let mut terminate = signal(SignalKind::terminate())?;
+
+    tokio::select! {
+        result = tokio::signal::ctrl_c() => result,
+        _ = terminate.recv() => Ok(()),
+    }
+}
+
+#[cfg(not(unix))]
+async fn shutdown_signal() -> std::io::Result<()> {
+    tokio::signal::ctrl_c().await
 }

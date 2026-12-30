@@ -63,7 +63,7 @@ pub async fn run(ctx: &Context, command: &CommandInteraction) -> Result<(), sere
     }
 
     let mut reduced_contributors = contributor_map.into_iter().collect::<Vec<(String, i64)>>();
-    reduced_contributors.sort_by(|a, b| b.1.cmp(&a.1));
+    reduced_contributors.sort_by_key(|contrib| std::cmp::Reverse(contrib.1));
 
     let contributors_size: usize = reduced_contributors.len();
     let positions = (1..=contributors_size)

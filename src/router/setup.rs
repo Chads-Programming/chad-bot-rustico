@@ -6,7 +6,7 @@ use axum::extract::{Request, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::Response;
 use axum::routing::get;
-use axum::{middleware, Router};
+use axum::{Router, middleware};
 
 use crate::wallet::services::WalletService;
 
@@ -34,10 +34,7 @@ async fn api_key_strategy(
         return Ok(next.run(req).await);
     }
 
-    tracing::error!(
-        "UNAUTHORIZED: {header_key:?} - Local: {}",
-        secrets.bot_api_key
-    );
+    tracing::error!("UNAUTHORIZED: invalid or missing api key");
 
     Err(axum::http::StatusCode::UNAUTHORIZED)
 }

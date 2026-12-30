@@ -63,7 +63,7 @@ impl From<sqlx::Error> for CustomError {
                 CustomError::InternalError("[WorkerCrashed]: worker has crashed".to_string())
             }
             sqlx::Error::Migrate(err) => CustomError::InternalError(format!("[Migrate]: {err:?}")),
-            _ => todo!(),
+            err => CustomError::InternalError(format!("[Sqlx]: {err:?}")),
         }
     }
 }

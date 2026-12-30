@@ -35,7 +35,9 @@ pub async fn run(ctx: &Context, interaction: &CommandInteraction) -> String {
     match target_user.create_dm_channel(&ctx.http).await {
         Ok(channel) => {
             let name = target_user.name.clone();
-            let base_message = format!("\n**Quieto ahí pibardo!**\nEstimado: *{name}* se le informa educamente que **ha sido advertido**");
+            let base_message = format!(
+                "\n**Quieto ahí pibardo!**\nEstimado: *{name}* se le informa educamente que **ha sido advertido**"
+            );
 
             let message = if let Some(reason) = reason_option {
                 format!("{base_message}\nRazón:`{reason}`")

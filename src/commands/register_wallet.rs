@@ -1,6 +1,6 @@
 use serenity::all::{CommandInteraction, Context};
 use serenity::builder::CreateCommand;
-use tracing::log::error;
+use tracing::error;
 
 use crate::errors::CustomError;
 use crate::state::SharedState;

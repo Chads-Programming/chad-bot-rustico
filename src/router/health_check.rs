@@ -1,5 +1,4 @@
-use axum::response::IntoResponse;
-use reqwest::StatusCode;
+use axum::{http::StatusCode, response::IntoResponse};
 
 pub async fn hello_chad() -> impl IntoResponse {
     (StatusCode::OK, "Hello 🦊 🚬!").into_response()

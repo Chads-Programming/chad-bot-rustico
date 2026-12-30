@@ -54,7 +54,7 @@ pub fn run(interaction: &CommandInteraction) -> Result<String, String> {
     let options = &interaction.data.options().clone();
 
     let query = {
-        let option_course = if let Some(ResolvedOption {
+        if let Some(ResolvedOption {
             value: ResolvedValue::String(course),
             ..
         }) = options.first()
@@ -62,9 +62,7 @@ pub fn run(interaction: &CommandInteraction) -> Result<String, String> {
             Some(course)
         } else {
             None
-        };
-
-        option_course
+        }
     };
 
     let courses = read_courses_from_json_file().unwrap();
