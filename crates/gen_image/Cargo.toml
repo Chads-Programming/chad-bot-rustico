@@ -7,9 +7,12 @@ rust-version.workspace = true
 [dependencies]
 ab_glyph = "0.2.33"
 image = { version = "0.25.10", default-features = false, features = [
+    "gif",
+    "jpeg",
     "png",
     "webp",
 ] }
 imageproc = { version = "0.27.0", default-features = false, features = [
     "text",
 ] }
+unicode-normalization = "0.1.23"

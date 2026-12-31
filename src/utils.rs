@@ -8,7 +8,7 @@ pub async fn send_message_to_channel(
     channel_id: u64,
     message: String,
     sticker_id: Option<u64>,
-) -> Result<(), serenity::Error> {
+) -> anyhow::Result<()> {
     let channel = ChannelId::new(channel_id);
 
     let mut message = CreateMessage::new().content(message);
@@ -20,7 +20,7 @@ pub async fn send_message_to_channel(
     if let Err(err) = channel.send_message(http, message).await {
         error!("Error on send message: {err}");
 
-        return Err(err);
+        return Err(err.into());
     }
 
     info!("Message was sending to channel");
@@ -33,7 +33,7 @@ pub async fn send_embeds_to_channel(
     channel_id: u64,
     embeds: Vec<CreateEmbed>,
     content: Option<String>,
-) -> Result<(), serenity::Error> {
+) -> anyhow::Result<()> {
     let channel = ChannelId::new(channel_id);
 
     let mut message = CreateMessage::new();
@@ -47,7 +47,7 @@ pub async fn send_embeds_to_channel(
     if let Err(err) = channel.send_message(http, message).await {
         error!("Error on send message: {err}");
 
-        return Err(err);
+        return Err(err.into());
     }
 
     info!("Message was sending to channel");
@@ -60,7 +60,7 @@ pub async fn send_file_message_to_channel(
     channel_id: u64,
     message: &str,
     file_path: &Path,
-) -> Result<(), serenity::Error> {
+) -> anyhow::Result<()> {
     let channel = ChannelId::new(channel_id);
 
     let attachment = CreateAttachment::path(file_path).await?;
@@ -70,7 +70,7 @@ pub async fn send_file_message_to_channel(
     if let Err(err) = channel.send_files(http, files, message).await {
         error!("Error on send message file: {err}");
 
-        return Err(err);
+        return Err(err.into());
     }
 
     info!("Message was sending to channel file");

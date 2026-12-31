@@ -1,52 +1,39 @@
-use std::{fs::File, io::Read};
+use std::fs;
+
+use gen_image::Theme;
+
+const USAGE: &str =
+    "uso: gen_image <normal|pride> <fondo> <fuente bold> <fuente extra bold> <avatar> [nombre]";
 
 pub fn main() {
-    let position_number = 12;
+    let position_number = 247;
 
     let mut args = std::env::args().skip(1);
+    let mut next_arg = || args.next().expect(USAGE);
 
-    let Some(background) = args.next() else {
-        panic!("background path")
+    let theme = match next_arg().as_str() {
+        "normal" => Theme::NORMAL,
+        "pride" => Theme::PRIDE,
+        _ => panic!("{USAGE}"),
     };
+    let background = next_arg();
+    let bold_font = fs::read(next_arg()).unwrap();
+    let extra_bold_font = fs::read(next_arg()).unwrap();
+    let avatar = fs::read(next_arg()).unwrap();
+    let fullname = args.next().unwrap_or_else(|| "Peronist man".to_string());
 
-    let font_regular = {
-        let path = args.next().unwrap();
-
-        let mut f = File::open(path).unwrap();
-        let mut buffer = Vec::new();
-        f.read_to_end(&mut buffer).expect("buffer overflow");
-
-        buffer
-    };
-
-    let font_bold = {
-        let path = args.next().unwrap();
-
-        let mut f = File::open(path).unwrap();
-        let mut buffer = Vec::new();
-        f.read_to_end(&mut buffer).expect("buffer overflow");
-
-        buffer
-    };
-
-    let avatar = {
-        let path = args.next().unwrap();
-
-        let mut f = File::open(path).unwrap();
-        let mut buffer = Vec::new();
-        f.read_to_end(&mut buffer).expect("buffer overflow");
-
-        buffer
-    };
+    let fullname = gen_image::printable_name(&extra_bold_font, &fullname)
+        .expect("el nombre no se puede dibujar con esta fuente");
 
     if let Err(err) = gen_image::generate(
         &avatar,
         &background,
-        "Peronist man".to_string(),
+        &theme,
+        &fullname,
         position_number,
         "welcome.png",
-        &font_regular,
-        &font_bold,
+        &bold_font,
+        &extra_bold_font,
     ) {
         panic!("{err:?}");
     }

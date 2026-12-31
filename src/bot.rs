@@ -140,8 +140,8 @@ impl Handler {
     }
 }
 
-impl From<Result<String, serenity::Error>> for ContentPayload {
-    fn from(result: Result<String, serenity::Error>) -> Self {
+impl From<anyhow::Result<String>> for ContentPayload {
+    fn from(result: anyhow::Result<String>) -> Self {
         match result {
             Ok(msg) => ContentPayload {
                 content: Some(msg),
@@ -354,14 +354,16 @@ impl EventHandler for Handler {
     }
 }
 
-pub async fn setup(token: String, guild_id: u64) -> Result<Client, serenity::Error> {
+pub async fn setup(token: String, guild_id: u64) -> anyhow::Result<Client> {
     let intents = GatewayIntents::DIRECT_MESSAGES
         | GatewayIntents::GUILDS
         | GatewayIntents::GUILD_MESSAGES
         | GatewayIntents::MESSAGE_CONTENT
         | GatewayIntents::GUILD_MEMBERS;
     // Build our client.
-    Client::builder(token, intents)
+    let client = Client::builder(token, intents)
         .event_handler(Handler::new(guild_id))
-        .await
+        .await?;
+
+    Ok(client)
 }
