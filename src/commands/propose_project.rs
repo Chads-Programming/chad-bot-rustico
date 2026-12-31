@@ -8,7 +8,7 @@ use tracing::error;
 use crate::projects::models::CreateProject;
 use crate::state::SharedState;
 
-pub async fn run(ctx: &Context, interaction: &CommandInteraction) -> Result<(), serenity::Error> {
+pub async fn run(ctx: &Context, interaction: &CommandInteraction) -> anyhow::Result<()> {
     let data = ctx.data.read().await;
     let state = &data.get::<SharedState>().unwrap();
     let respository = &state.project_repository;

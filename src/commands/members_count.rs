@@ -1,14 +1,9 @@
 use serenity::all::{CommandInteraction, Context};
 use serenity::builder::CreateCommand;
 
-pub async fn run(
-    ctx: &Context,
-    interaction: &CommandInteraction,
-) -> Result<String, serenity::Error> {
+pub async fn run(ctx: &Context, interaction: &CommandInteraction) -> anyhow::Result<String> {
     if interaction.guild_id.is_none() {
-        return Err(serenity::Error::Other(
-            "Ha ocurrido un error al recuparar el guild",
-        ));
+        anyhow::bail!("Ha ocurrido un error al recuparar el guild");
     }
 
     let guild_id = interaction.guild_id.unwrap();
@@ -23,7 +18,7 @@ pub async fn run(
     }
 
     if count == 0 {
-        return Err(serenity::Error::Other("Error al contar los miembros"));
+        anyhow::bail!("Error al contar los miembros");
     }
 
     let msg = format!("Miembros en el servidor: `{count}`");

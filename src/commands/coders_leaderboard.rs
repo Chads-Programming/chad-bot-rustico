@@ -12,7 +12,7 @@ use std::collections::HashMap;
 
 use crate::{consts, github, state::SharedState};
 
-pub async fn run(ctx: &Context, command: &CommandInteraction) -> Result<(), serenity::Error> {
+pub async fn run(ctx: &Context, command: &CommandInteraction) -> anyhow::Result<()> {
     let data = ctx.data.read().await;
     let state = &data.get::<SharedState>().unwrap();
     let github_client = &state.github_client;

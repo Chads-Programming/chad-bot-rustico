@@ -3,7 +3,7 @@ use serenity::builder::CreateCommand;
 
 use crate::state::SharedState;
 
-pub async fn run(ctx: &Context) -> Result<String, serenity::Error> {
+pub async fn run(ctx: &Context) -> anyhow::Result<String> {
     let data = ctx.data.read().await;
     let state = &data.get::<SharedState>().unwrap();
     let repository = &state.project_repository;
